@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useColorScheme, View } from 'react-native';
 
 import { SurfaceColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -7,13 +7,15 @@ export function DistanceBadge({ label }: { label: string }) {
   const colors = useTheme();
   return (
     <View style={[styles.badge, { backgroundColor: colors.accentSoft }]}>
-      <Text style={[styles.label, { color: colors.accent }]}>{label}</Text>
+      <Text style={[styles.label, { color: colors.accentSoftText }]}>{label}</Text>
     </View>
   );
 }
 
 export function SurfaceBadge({ surface }: { surface: string }) {
-  const { fg, bg } = SurfaceColors[surface] ?? SurfaceColors.other;
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const palette = SurfaceColors[scheme];
+  const { fg, bg } = palette[surface] ?? palette.other;
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
       <Text style={[styles.label, { color: fg }]}>{surface}</Text>

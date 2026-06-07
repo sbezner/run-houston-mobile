@@ -103,13 +103,19 @@ export default function RaceDetailScreen() {
     <ScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: race.name }} />
+      <Stack.Screen options={{ title: '' }} />
       <Text style={[styles.name, { color: colors.text }]}>{race.name}</Text>
-      <Text style={[styles.date, { color: colors.accent }]}>
-        {formatRaceDate(race.date)}
-        {race.start_time ? ` · ${formatStartTime(race.start_time)}` : ''}
-        {` · ${countdownLabel(race.date)}`}
-      </Text>
+      <View style={styles.dateRow}>
+        <Text style={[styles.date, { color: colors.accent }]}>
+          {formatRaceDate(race.date)}
+          {race.start_time ? ` · ${formatStartTime(race.start_time)}` : ''}
+        </Text>
+        <View style={[styles.countdown, { backgroundColor: colors.accentSoft }]}>
+          <Text style={[styles.countdownLabel, { color: colors.accentSoftText }]}>
+            {countdownLabel(race.date)}
+          </Text>
+        </View>
+      </View>
       {!!where && (
         <Text style={[styles.where, { color: colors.muted }]}>{where}</Text>
       )}
@@ -134,10 +140,10 @@ export default function RaceDetailScreen() {
             scrollEnabled={false}
             zoomEnabled={false}
             pitchEnabled={false}
-            rotateEnabled={false}
-            pointerEvents="none">
+            rotateEnabled={false}>
             <Marker
               coordinate={{ latitude: race.latitude, longitude: race.longitude }}
+              pinColor={colors.accent}
               title={race.name}
             />
           </MapView>
@@ -147,15 +153,24 @@ export default function RaceDetailScreen() {
       <View style={styles.buttons}>
         <Pressable
           onPress={() => WebBrowser.openBrowserAsync(race.official_website_url)}
-          style={[styles.button, { backgroundColor: colors.accent }]}>
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: colors.accent, opacity: pressed ? 0.8 : 1 },
+          ]}>
           <Text style={styles.buttonLabel}>Register</Text>
         </Pressable>
         <Pressable
           onPress={() => openInMaps(race)}
-          style={[
+          accessibilityRole="button"
+          style={({ pressed }) => [
             styles.button,
             styles.buttonSecondary,
-            { backgroundColor: colors.card, borderColor: colors.border },
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              opacity: pressed ? 0.6 : 1,
+            },
           ]}>
           <Text style={[styles.buttonLabelSecondary, { color: colors.text }]}>
             Open in Maps
@@ -163,10 +178,15 @@ export default function RaceDetailScreen() {
         </Pressable>
         <Pressable
           onPress={() => addToCalendar(race)}
-          style={[
+          accessibilityRole="button"
+          style={({ pressed }) => [
             styles.button,
             styles.buttonSecondary,
-            { backgroundColor: colors.card, borderColor: colors.border },
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              opacity: pressed ? 0.6 : 1,
+            },
           ]}>
           <Text style={[styles.buttonLabelSecondary, { color: colors.text }]}>
             Add to Calendar
@@ -194,17 +214,34 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   name: {
-    fontSize: 26,
+    fontSize: 27,
     fontWeight: '800',
+    letterSpacing: -0.4,
+    lineHeight: 33,
+  },
+  dateRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 8,
   },
   date: {
+    flexShrink: 1,
     fontSize: 15,
     fontWeight: '700',
-    marginTop: 6,
+  },
+  countdown: {
+    borderRadius: 12,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  countdownLabel: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   where: {
     fontSize: 14,
-    marginTop: 4,
+    marginTop: 6,
   },
   badges: {
     flexDirection: 'row',
@@ -219,6 +256,7 @@ const styles = StyleSheet.create({
   },
   map: {
     height: 180,
+    pointerEvents: 'none',
   },
   buttons: {
     gap: 10,

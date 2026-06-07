@@ -13,11 +13,15 @@ export function Chip({ label, selected, onPress }: Props) {
   return (
     <Pressable
       onPress={onPress}
-      style={[
+      hitSlop={{ top: 6, bottom: 6 }}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={({ pressed }) => [
         styles.chip,
         {
           backgroundColor: selected ? colors.accent : colors.card,
           borderColor: selected ? colors.accent : colors.border,
+          opacity: pressed ? 0.6 : 1,
         },
       ]}>
       <Text style={[styles.label, { color: selected ? '#ffffff' : colors.text2 }]}>
@@ -29,10 +33,10 @@ export function Chip({ label, selected, onPress }: Props) {
 
 const styles = StyleSheet.create({
   chip: {
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
   label: {
     fontSize: 13,

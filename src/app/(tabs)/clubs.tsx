@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
@@ -75,11 +76,15 @@ export default function ClubsScreen() {
         <Pressable
           onPress={nearMe}
           disabled={locating}
-          style={[
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityState={{ selected: !!coords }}
+          style={({ pressed }) => [
             styles.nearButton,
             {
               backgroundColor: coords ? colors.accent : colors.card,
               borderColor: coords ? colors.accent : colors.border,
+              opacity: pressed ? 0.6 : 1,
             },
           ]}>
           <Text
@@ -96,7 +101,9 @@ export default function ClubsScreen() {
         onChangeText={setQuery}
         placeholder="Search clubs or neighborhoods"
         placeholderTextColor={colors.muted}
+        autoCapitalize="none"
         autoCorrect={false}
+        returnKeyType="search"
         clearButtonMode="while-editing"
         style={[
           styles.search,
@@ -108,23 +115,37 @@ export default function ClubsScreen() {
           Couldn’t load clubs. Pull to retry.
         </Text>
       )}
-      <FlatList
-        data={list}
-        keyExtractor={(item) => item.club.id}
-        renderItem={({ item }) => (
-          <ClubCard club={item.club} milesAway={item.miles} />
-        )}
-        onRefresh={refresh}
-        refreshing={refreshing}
-        contentContainerStyle={styles.listContent}
-        ListEmptyComponent={
-          clubs ? (
-            <Text style={[styles.message, { color: colors.muted }]}>
-              No clubs match your search.
-            </Text>
-          ) : null
-        }
-      />
+      {!clubs && !error ? (
+        <View style={styles.loading}>
+          <ActivityIndicator color={colors.accent} />
+        </View>
+      ) : (
+        <FlatList
+          data={list}
+          keyExtractor={(item) => item.club.id}
+          renderItem={({ item }) => (
+            <ClubCard club={item.club} milesAway={item.miles} />
+          )}
+          onRefresh={refresh}
+          refreshing={refreshing}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: insets.bottom + 76 },
+          ]}
+          ListEmptyComponent={
+            clubs ? (
+              <View style={styles.empty}>
+                <Text style={[styles.emptyTitle, { color: colors.text2 }]}>
+                  No clubs found
+                </Text>
+                <Text style={[styles.emptyBody, { color: colors.muted }]}>
+                  Try a different name or neighborhood.
+                </Text>
+              </View>
+            ) : null
+          }
+        />
+      )}
     </View>
   );
 }
@@ -141,14 +162,15 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   heading: {
-    fontSize: 30,
+    fontSize: 31,
     fontWeight: '800',
+    letterSpacing: -0.5,
   },
   nearButton: {
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
   nearLabel: {
     fontSize: 13,
@@ -165,13 +187,31 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   listContent: {
-    paddingBottom: 24,
     paddingTop: 4,
+  },
+  loading: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
   },
   message: {
     fontSize: 15,
     marginHorizontal: 16,
     marginTop: 24,
+    textAlign: 'center',
+  },
+  empty: {
+    alignItems: 'center',
+    gap: 4,
+    marginHorizontal: 32,
+    marginTop: 56,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  emptyBody: {
+    fontSize: 14,
     textAlign: 'center',
   },
 });

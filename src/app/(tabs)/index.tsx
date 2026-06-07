@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   SectionList,
@@ -86,11 +87,14 @@ export default function RacesScreen() {
         <Text style={[styles.heading, { color: colors.text }]}>Races</Text>
         <Pressable
           onPress={() => setShowMap(!showMap)}
-          style={[
+          hitSlop={8}
+          accessibilityRole="button"
+          style={({ pressed }) => [
             styles.mapToggle,
             {
               backgroundColor: showMap ? colors.accent : colors.card,
               borderColor: showMap ? colors.accent : colors.border,
+              opacity: pressed ? 0.6 : 1,
             },
           ]}>
           <Text
@@ -107,7 +111,9 @@ export default function RacesScreen() {
         onChangeText={setQuery}
         placeholder="Search races or cities"
         placeholderTextColor={colors.muted}
+        autoCapitalize="none"
         autoCorrect={false}
+        returnKeyType="search"
         clearButtonMode="while-editing"
         style={[
           styles.search,
@@ -147,12 +153,17 @@ export default function RacesScreen() {
           Couldn’t load races. Pull to retry.
         </Text>
       )}
-      {showMap ? (
+      {!races && !error ? (
+        <View style={styles.loading}>
+          <ActivityIndicator color={colors.accent} />
+        </View>
+      ) : showMap ? (
         <MapView style={styles.map} initialRegion={INITIAL_REGION}>
           {mappable.map((r) => (
             <Marker
               key={r.id}
               coordinate={{ latitude: r.latitude!, longitude: r.longitude! }}
+              pinColor={colors.accent}
               title={r.name}
               description={`${formatRaceDate(r.date)} · ${r.distance.join(', ')}`}
               onCalloutPress={() => router.push(`/race/${r.id}`)}
@@ -174,12 +185,20 @@ export default function RacesScreen() {
           stickySectionHeadersEnabled={false}
           onRefresh={refresh}
           refreshing={refreshing}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: insets.bottom + 76 },
+          ]}
           ListEmptyComponent={
             races ? (
-              <Text style={[styles.message, { color: colors.muted }]}>
-                No races match your filters.
-              </Text>
+              <View style={styles.empty}>
+                <Text style={[styles.emptyTitle, { color: colors.text2 }]}>
+                  No races found
+                </Text>
+                <Text style={[styles.emptyBody, { color: colors.muted }]}>
+                  Try clearing a filter or changing your search.
+                </Text>
+              </View>
             ) : null
           }
         />
@@ -200,14 +219,15 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   heading: {
-    fontSize: 30,
+    fontSize: 31,
     fontWeight: '800',
+    letterSpacing: -0.5,
   },
   mapToggle: {
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
   mapToggleLabel: {
     fontSize: 13,
@@ -228,6 +248,7 @@ const styles = StyleSheet.create({
   },
   chipRow: {
     flexGrow: 0,
+    flexShrink: 0,
     marginTop: 10,
   },
   chipRowContent: {
@@ -235,21 +256,40 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   sectionHeader: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
+    letterSpacing: 0.8,
     marginBottom: 8,
     marginHorizontal: 16,
-    marginTop: 14,
+    marginTop: 16,
     textTransform: 'uppercase',
   },
   listContent: {
-    paddingBottom: 24,
     paddingTop: 4,
+  },
+  loading: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
   },
   message: {
     fontSize: 15,
     marginHorizontal: 16,
     marginTop: 24,
+    textAlign: 'center',
+  },
+  empty: {
+    alignItems: 'center',
+    gap: 4,
+    marginHorizontal: 32,
+    marginTop: 56,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  emptyBody: {
+    fontSize: 14,
     textAlign: 'center',
   },
 });

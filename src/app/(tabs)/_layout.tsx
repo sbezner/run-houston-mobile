@@ -11,20 +11,17 @@ export default function TabLayout() {
     <NativeTabs
       backgroundColor={colors.background}
       indicatorColor={colors.card}
+      tintColor={colors.accent}
       labelStyle={{ selected: { color: colors.accent } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Races</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
+        <NativeTabs.Trigger.Icon sf="figure.run" />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="clubs">
         <NativeTabs.Trigger.Label>Clubs</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
+          sf={{ default: 'person.3', selected: 'person.3.fill' }}
         />
       </NativeTabs.Trigger>
     </NativeTabs>
