@@ -24,7 +24,10 @@ export default function RootLayout() {
     <ThemeProvider value={navTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="race/[id]" options={{ title: 'Race' }} />
+        <Stack.Screen
+          name="race/[id]"
+          options={{ title: 'Race', headerBackButtonDisplayMode: 'minimal' }}
+        />
       </Stack>
     </ThemeProvider>
   );
