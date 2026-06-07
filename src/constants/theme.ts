@@ -1,65 +1,41 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
-import '@/global.css';
-
-import { Platform } from 'react-native';
-
+// Palette mirrors assets/css/styles.css in the run-houston2 site repo.
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    background: '#faf8f4',
+    card: '#ffffff',
+    border: '#e8e3d9',
+    text: '#111318',
+    text2: '#363a46',
+    muted: '#6b6e7a',
+    accent: '#e8302a',
+    accentSoft: '#fde8e8',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    background: '#0d1117',
+    card: '#161b27',
+    border: 'rgba(255, 255, 255, 0.07)',
+    text: '#f0efe9',
+    text2: 'rgba(240, 239, 233, 0.72)',
+    muted: 'rgba(240, 239, 233, 0.48)',
+    accent: '#e8302a',
+    accentSoft: 'rgba(232, 48, 42, 0.22)',
   },
-} as const;
+};
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColors = typeof Colors.light;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+export const SurfaceColors: Record<string, { fg: string; bg: string }> = {
+  road: { fg: '#1660c7', bg: '#e0ecfb' },
+  trail: { fg: '#1f8a3a', bg: '#e3f5e8' },
+  track: { fg: '#6b3fa8', bg: '#ede3f8' },
+  virtual: { fg: '#5a5a5a', bg: '#eeede8' },
+  other: { fg: '#6b6e7a', bg: '#eeede8' },
+};
 
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
-} as const;
-
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+// Display order for distance filter chips and badges; mirrors
+// CANONICAL_DISTANCES in the site repo's validate-data.py.
+export const DistanceOrder = [
+  '1 Mile', '5K', '6K', '10K', '12K', '15K', '10 Mile',
+  'Half Marathon', 'Marathon',
+  '50K', '50 Mile', '100K', '100 Mile', 'Ultra', 'Kids',
+];

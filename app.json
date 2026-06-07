@@ -1,16 +1,18 @@
 {
   "expo": {
-    "name": "run-houston-mobile",
+    "name": "Run Houston",
     "slug": "run-houston-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "runhoustonmobile",
+    "scheme": "runhouston",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "app.runhouston.mobile"
     },
     "android": {
+      "package": "app.runhouston.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -28,11 +30,23 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#e8302a",
           "android": {
             "image": "./assets/images/splash-icon.png",
             "imageWidth": 76
           }
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Run Houston uses your location to show running clubs near you."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Run Houston uses your calendar to add race reminders."
         }
       ]
     ],
