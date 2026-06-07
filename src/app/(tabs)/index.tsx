@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
+  Pressable,
   ScrollView,
   SectionList,
   StyleSheet,
@@ -8,18 +9,27 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/chip';
 import { RaceCard } from '@/components/race-card';
 import { DistanceOrder } from '@/constants/theme';
 import { getRaces } from '@/lib/api';
-import { monthKey, todayISO } from '@/lib/format';
+import { formatRaceDate, monthKey, todayISO } from '@/lib/format';
 import type { Race } from '@/lib/types';
 import { useData } from '@/hooks/use-data';
 import { useTheme } from '@/hooks/use-theme';
 
 const SURFACES = ['road', 'trail', 'track', 'virtual'];
+
+// Houston metro
+const INITIAL_REGION = {
+  latitude: 29.76,
+  longitude: -95.37,
+  latitudeDelta: 1.1,
+  longitudeDelta: 1.1,
+};
 
 export default function RacesScreen() {
   const colors = useTheme();
@@ -29,6 +39,7 @@ export default function RacesScreen() {
   const [query, setQuery] = useState('');
   const [distance, setDistance] = useState<string | null>(null);
   const [surface, setSurface] = useState<string | null>(null);
+  const [showMap, setShowMap] = useState(false);
 
   const upcoming = useMemo(() => {
     const today = todayISO();
@@ -42,9 +53,9 @@ export default function RacesScreen() {
     return DistanceOrder.filter((d) => present.has(d));
   }, [upcoming]);
 
-  const sections = useMemo(() => {
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const filtered = upcoming.filter(
+    return upcoming.filter(
       (r) =>
         (!q ||
           r.name.toLowerCase().includes(q) ||
@@ -52,6 +63,9 @@ export default function RacesScreen() {
         (!distance || r.distance.includes(distance)) &&
         (!surface || r.surface === surface)
     );
+  }, [upcoming, query, distance, surface]);
+
+  const sections = useMemo(() => {
     const byMonth = new Map<string, Race[]>();
     for (const r of filtered) {
       const key = monthKey(r.date);
@@ -59,11 +73,35 @@ export default function RacesScreen() {
       byMonth.get(key)!.push(r);
     }
     return [...byMonth.entries()].map(([title, data]) => ({ title, data }));
-  }, [upcoming, query, distance, surface]);
+  }, [filtered]);
+
+  const mappable = useMemo(
+    () => filtered.filter((r) => r.latitude !== null && r.longitude !== null),
+    [filtered]
+  );
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <Text style={[styles.heading, { color: colors.text }]}>Races</Text>
+      <View style={styles.headerRow}>
+        <Text style={[styles.heading, { color: colors.text }]}>Races</Text>
+        <Pressable
+          onPress={() => setShowMap(!showMap)}
+          style={[
+            styles.mapToggle,
+            {
+              backgroundColor: showMap ? colors.accent : colors.card,
+              borderColor: showMap ? colors.accent : colors.border,
+            },
+          ]}>
+          <Text
+            style={[
+              styles.mapToggleLabel,
+              { color: showMap ? '#ffffff' : colors.text2 },
+            ]}>
+            {showMap ? 'List' : 'Map'}
+          </Text>
+        </Pressable>
+      </View>
       <TextInput
         value={query}
         onChangeText={setQuery}
@@ -109,29 +147,43 @@ export default function RacesScreen() {
           Couldn’t load races. Pull to retry.
         </Text>
       )}
-      <SectionList
-        sections={sections}
-        keyExtractor={(r) => r.id}
-        renderItem={({ item }) => (
-          <RaceCard race={item} onPress={() => router.push(`/race/${item.id}`)} />
-        )}
-        renderSectionHeader={({ section }) => (
-          <Text style={[styles.sectionHeader, { color: colors.muted }]}>
-            {section.title}
-          </Text>
-        )}
-        stickySectionHeadersEnabled={false}
-        onRefresh={refresh}
-        refreshing={refreshing}
-        contentContainerStyle={styles.listContent}
-        ListEmptyComponent={
-          races ? (
-            <Text style={[styles.message, { color: colors.muted }]}>
-              No races match your filters.
+      {showMap ? (
+        <MapView style={styles.map} initialRegion={INITIAL_REGION}>
+          {mappable.map((r) => (
+            <Marker
+              key={r.id}
+              coordinate={{ latitude: r.latitude!, longitude: r.longitude! }}
+              title={r.name}
+              description={`${formatRaceDate(r.date)} · ${r.distance.join(', ')}`}
+              onCalloutPress={() => router.push(`/race/${r.id}`)}
+            />
+          ))}
+        </MapView>
+      ) : (
+        <SectionList
+          sections={sections}
+          keyExtractor={(r) => r.id}
+          renderItem={({ item }) => (
+            <RaceCard race={item} onPress={() => router.push(`/race/${item.id}`)} />
+          )}
+          renderSectionHeader={({ section }) => (
+            <Text style={[styles.sectionHeader, { color: colors.muted }]}>
+              {section.title}
             </Text>
-          ) : null
-        }
-      />
+          )}
+          stickySectionHeadersEnabled={false}
+          onRefresh={refresh}
+          refreshing={refreshing}
+          contentContainerStyle={styles.listContent}
+          ListEmptyComponent={
+            races ? (
+              <Text style={[styles.message, { color: colors.muted }]}>
+                No races match your filters.
+              </Text>
+            ) : null
+          }
+        />
+      )}
     </View>
   );
 }
@@ -140,11 +192,30 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
+  headerRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: 16,
+    marginTop: 8,
+  },
   heading: {
     fontSize: 30,
     fontWeight: '800',
-    marginHorizontal: 16,
-    marginTop: 8,
+  },
+  mapToggle: {
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  mapToggleLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  map: {
+    flex: 1,
+    marginTop: 10,
   },
   search: {
     borderRadius: 10,

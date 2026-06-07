@@ -12,6 +12,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
 
 import { DistanceBadge, SurfaceBadge } from '@/components/badge';
 import { DistanceOrder } from '@/constants/theme';
@@ -120,6 +121,29 @@ export default function RaceDetailScreen() {
         {race.kid_run && <DistanceBadge label="Kids run" />}
       </View>
 
+      {race.latitude !== null && race.longitude !== null && (
+        <Pressable onPress={() => openInMaps(race)} style={styles.mapWrap}>
+          <MapView
+            style={styles.map}
+            initialRegion={{
+              latitude: race.latitude,
+              longitude: race.longitude,
+              latitudeDelta: 0.05,
+              longitudeDelta: 0.05,
+            }}
+            scrollEnabled={false}
+            zoomEnabled={false}
+            pitchEnabled={false}
+            rotateEnabled={false}
+            pointerEvents="none">
+            <Marker
+              coordinate={{ latitude: race.latitude, longitude: race.longitude }}
+              title={race.name}
+            />
+          </MapView>
+        </Pressable>
+      )}
+
       <View style={styles.buttons}>
         <Pressable
           onPress={() => WebBrowser.openBrowserAsync(race.official_website_url)}
@@ -187,6 +211,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 6,
     marginTop: 12,
+  },
+  mapWrap: {
+    borderRadius: 14,
+    marginTop: 16,
+    overflow: 'hidden',
+  },
+  map: {
+    height: 180,
   },
   buttons: {
     gap: 10,
