@@ -8,13 +8,13 @@
     "scheme": "runhouston",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "app.runhouston.mobile"
     },
     "android": {
       "package": "app.runhouston.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0d1117",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -30,11 +30,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#e8302a",
-          "android": {
-            "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
-          }
+          "backgroundColor": "#0d1117",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 140
         }
       ],
       [
