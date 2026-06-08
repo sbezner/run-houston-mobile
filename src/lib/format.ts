@@ -16,6 +16,14 @@ export function todayISO(): string {
   return `${now.getFullYear()}-${m}-${d}`;
 }
 
+export function addDaysISO(iso: string, days: number): string {
+  const d = parseLocalDate(iso);
+  d.setDate(d.getDate() + days);
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${dd}`;
+}
+
 export function formatRaceDate(iso: string): string {
   const d = parseLocalDate(iso);
   const base = `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}`;

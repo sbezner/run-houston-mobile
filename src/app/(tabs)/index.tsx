@@ -17,12 +17,21 @@ import { Chip } from '@/components/chip';
 import { RaceCard } from '@/components/race-card';
 import { DistanceOrder } from '@/constants/theme';
 import { getRaces } from '@/lib/api';
-import { formatRaceDate, monthKey, todayISO } from '@/lib/format';
+import { addDaysISO, formatRaceDate, monthKey, todayISO } from '@/lib/format';
 import type { Race } from '@/lib/types';
 import { useData } from '@/hooks/use-data';
 import { useTheme } from '@/hooks/use-theme';
 
 const SURFACES = ['road', 'trail', 'track', 'virtual'];
+
+// Mirrors the site's date-window filter (7 is the default there too)
+const DATE_WINDOWS: { label: string; days: number | null }[] = [
+  { label: 'Next 7 days', days: 7 },
+  { label: 'Next 30 days', days: 30 },
+  { label: 'Next 60 days', days: 60 },
+  { label: 'Next 90 days', days: 90 },
+  { label: 'All upcoming', days: null },
+];
 
 // Houston metro
 const INITIAL_REGION = {
@@ -40,6 +49,7 @@ export default function RacesScreen() {
   const [query, setQuery] = useState('');
   const [distance, setDistance] = useState<string | null>(null);
   const [surface, setSurface] = useState<string | null>(null);
+  const [windowDays, setWindowDays] = useState<number | null>(7);
   const [showMap, setShowMap] = useState(false);
 
   const upcoming = useMemo(() => {
@@ -56,15 +66,17 @@ export default function RacesScreen() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const cutoff = windowDays !== null ? addDaysISO(todayISO(), windowDays) : null;
     return upcoming.filter(
       (r) =>
+        (!cutoff || r.date <= cutoff) &&
         (!q ||
           r.name.toLowerCase().includes(q) ||
           r.city.toLowerCase().includes(q)) &&
         (!distance || r.distance.includes(distance)) &&
         (!surface || r.surface === surface)
     );
-  }, [upcoming, query, distance, surface]);
+  }, [upcoming, query, distance, surface, windowDays]);
 
   const sections = useMemo(() => {
     const byMonth = new Map<string, Race[]>();
@@ -120,6 +132,20 @@ export default function RacesScreen() {
           { backgroundColor: colors.card, borderColor: colors.border, color: colors.text },
         ]}
       />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.chipRow}
+        contentContainerStyle={styles.chipRowContent}>
+        {DATE_WINDOWS.map((w) => (
+          <Chip
+            key={w.label}
+            label={w.label}
+            selected={windowDays === w.days}
+            onPress={() => setWindowDays(w.days)}
+          />
+        ))}
+      </ScrollView>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
