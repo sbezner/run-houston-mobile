@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/chip';
 import { RaceCard } from '@/components/race-card';
+import { Segmented } from '@/components/segmented';
 import { DistanceOrder } from '@/constants/theme';
 import { getRaces } from '@/lib/api';
 import { addDaysISO, formatRaceDate, monthKey, todayISO } from '@/lib/format';
@@ -24,13 +25,14 @@ import { useTheme } from '@/hooks/use-theme';
 
 const SURFACES = ['road', 'trail', 'track', 'virtual'];
 
-// Mirrors the site's date-window filter (7 is the default there too)
-const DATE_WINDOWS: { label: string; days: number | null }[] = [
-  { label: 'Next 7 days', days: 7 },
-  { label: 'Next 30 days', days: 30 },
-  { label: 'Next 60 days', days: 60 },
-  { label: 'Next 90 days', days: 90 },
-  { label: 'All upcoming', days: null },
+// Mirrors the site's date-window filter (7 is the default there too).
+// Short labels so all five fit a full-width segmented control.
+const DATE_WINDOWS: { label: string; value: number | null }[] = [
+  { label: '7d', value: 7 },
+  { label: '30d', value: 30 },
+  { label: '60d', value: 60 },
+  { label: '90d', value: 90 },
+  { label: 'All', value: null },
 ];
 
 // Houston metro
@@ -132,20 +134,13 @@ export default function RacesScreen() {
           { backgroundColor: colors.card, borderColor: colors.border, color: colors.text },
         ]}
       />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipRow}
-        contentContainerStyle={styles.chipRowContent}>
-        {DATE_WINDOWS.map((w) => (
-          <Chip
-            key={w.label}
-            label={w.label}
-            selected={windowDays === w.days}
-            onPress={() => setWindowDays(w.days)}
-          />
-        ))}
-      </ScrollView>
+      <View style={styles.dateFilter}>
+        <Segmented
+          segments={DATE_WINDOWS}
+          value={windowDays}
+          onChange={setWindowDays}
+        />
+      </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -271,6 +266,10 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 12,
     paddingVertical: 9,
+  },
+  dateFilter: {
+    marginHorizontal: 16,
+    marginTop: 12,
   },
   chipRow: {
     flexGrow: 0,
