@@ -23,8 +23,6 @@ import type { Race } from '@/lib/types';
 import { useData } from '@/hooks/use-data';
 import { useTheme } from '@/hooks/use-theme';
 
-const SURFACES = ['road', 'trail', 'track', 'virtual'];
-
 // Mirrors the site's date-window filter (7 is the default there too).
 // Short labels so all five fit a full-width segmented control.
 const DATE_WINDOWS: { label: string; value: number | null }[] = [
@@ -50,7 +48,6 @@ export default function RacesScreen() {
   const { data: races, error, refreshing, refresh } = useData(getRaces);
   const [query, setQuery] = useState('');
   const [distance, setDistance] = useState<string | null>(null);
-  const [surface, setSurface] = useState<string | null>(null);
   const [windowDays, setWindowDays] = useState<number | null>(7);
   const [showMap, setShowMap] = useState(false);
 
@@ -75,10 +72,9 @@ export default function RacesScreen() {
         (!q ||
           r.name.toLowerCase().includes(q) ||
           r.city.toLowerCase().includes(q)) &&
-        (!distance || r.distance.includes(distance)) &&
-        (!surface || r.surface === surface)
+        (!distance || r.distance.includes(distance))
     );
-  }, [upcoming, query, distance, surface, windowDays]);
+  }, [upcoming, query, distance, windowDays]);
 
   const sections = useMemo(() => {
     const byMonth = new Map<string, Race[]>();
@@ -152,20 +148,6 @@ export default function RacesScreen() {
             label={d}
             selected={distance === d}
             onPress={() => setDistance(distance === d ? null : d)}
-          />
-        ))}
-      </ScrollView>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipRow}
-        contentContainerStyle={styles.chipRowContent}>
-        {SURFACES.map((s) => (
-          <Chip
-            key={s}
-            label={s}
-            selected={surface === s}
-            onPress={() => setSurface(surface === s ? null : s)}
           />
         ))}
       </ScrollView>
